@@ -40,6 +40,9 @@ Partial Class Form1
         Button1 = New Button()
         Button2 = New Button()
         Label7 = New Label()
+        Button3 = New Button()
+        Button4 = New Button()
+        Button5 = New Button()
         SuspendLayout()
         ' 
         ' Label1
@@ -174,9 +177,9 @@ Partial Class Form1
         ' 
         ' Button1
         ' 
-        Button1.Location = New Point(201, 314)
+        Button1.Location = New Point(98, 365)
         Button1.Name = "Button1"
-        Button1.Size = New Size(97, 23)
+        Button1.Size = New Size(98, 22)
         Button1.TabIndex = 15
         Button1.Text = "Guardar MySql"
         Button1.UseVisualStyleBackColor = True
@@ -199,11 +202,41 @@ Partial Class Form1
         Label7.TabIndex = 17
         Label7.Text = "Ejemplo: 123456789 "
         ' 
+        ' Button3
+        ' 
+        Button3.Location = New Point(98, 320)
+        Button3.Name = "Button3"
+        Button3.Size = New Size(98, 23)
+        Button3.TabIndex = 18
+        Button3.Text = "Actualizar"
+        Button3.UseVisualStyleBackColor = True
+        ' 
+        ' Button4
+        ' 
+        Button4.Location = New Point(293, 320)
+        Button4.Name = "Button4"
+        Button4.Size = New Size(86, 23)
+        Button4.TabIndex = 19
+        Button4.Text = "Eliminar"
+        Button4.UseVisualStyleBackColor = True
+        ' 
+        ' Button5
+        ' 
+        Button5.Location = New Point(293, 365)
+        Button5.Name = "Button5"
+        Button5.Size = New Size(86, 23)
+        Button5.TabIndex = 20
+        Button5.Text = "Ver Datos BD"
+        Button5.UseVisualStyleBackColor = True
+        ' 
         ' Form1
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        ClientSize = New Size(439, 377)
+        ClientSize = New Size(439, 421)
+        Controls.Add(Button5)
+        Controls.Add(Button4)
+        Controls.Add(Button3)
         Controls.Add(Label7)
         Controls.Add(Button2)
         Controls.Add(Button1)
@@ -246,5 +279,8 @@ Partial Class Form1
     Friend WithEvents Button1 As Button
     Friend WithEvents Button2 As Button
     Friend WithEvents Label7 As Label
+    Friend WithEvents Button3 As Button
+    Friend WithEvents Button4 As Button
+    Friend WithEvents Button5 As Button
 
 End Class

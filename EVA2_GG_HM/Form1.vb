@@ -74,7 +74,7 @@ Public Class Form1
         ElseIf rbtnNoEspecifica.Checked Then
             sexo = "No especifica"
         Else
-            MessageBox.Show("Por favor, seleccione el sexo.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show("No hay datos insertados para guardar.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
@@ -208,4 +208,144 @@ Public Class Form1
         End Using
     End Sub
 
+    Private Sub Button3_Click(sender As Object, e As EventArgs) Handles Button3.Click
+        Dim rut As String = txtRUT.Text
+        Dim nombre As String = txtNombre.Text
+        Dim apellido As String = txtApellido.Text
+        Dim sexo As String
+        Dim comuna As String = cboComuna.SelectedItem?.ToString()
+        Dim ciudad As String = txtCiudad.Text
+        Dim observacion As String = txtObservacion.Text
+
+        If String.IsNullOrWhiteSpace(rut) Then
+            MessageBox.Show("Por favor, ingrese un RUT para modificar.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
+        If rbtnMasculino.Checked Then
+            sexo = "Masculino"
+        ElseIf rbtnFemenino.Checked Then
+            sexo = "Femenino"
+        ElseIf rbtnNoEspecifica.Checked Then
+            sexo = "No especifica"
+        Else
+            MessageBox.Show("Por favor, seleccione el sexo.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
+        If String.IsNullOrWhiteSpace(nombre) Or String.IsNullOrWhiteSpace(apellido) Or String.IsNullOrWhiteSpace(comuna) Then
+            MessageBox.Show("Por favor, complete todos los campos obligatorios.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
+        Using conn As New MySqlConnection(connectionString)
+            Try
+                conn.Open()
+                Dim sql As String = "UPDATE Personas SET Nombre = @nombre, Apellido = @apellido, Sexo = @sexo, Comuna = @comuna, Ciudad = @ciudad, Observacion = @observacion WHERE RUT = @rut"
+
+                Using cmd As New MySqlCommand(sql, conn)
+                    cmd.Parameters.AddWithValue("@rut", rut)
+                    cmd.Parameters.AddWithValue("@nombre", nombre)
+                    cmd.Parameters.AddWithValue("@apellido", apellido)
+                    cmd.Parameters.AddWithValue("@sexo", sexo)
+                    cmd.Parameters.AddWithValue("@comuna", comuna)
+                    cmd.Parameters.AddWithValue("@ciudad", ciudad)
+                    cmd.Parameters.AddWithValue("@observacion", observacion)
+
+                    Dim filasAfectadas As Integer = cmd.ExecuteNonQuery()
+                    If filasAfectadas > 0 Then
+                        MessageBox.Show("Datos modificados exitosamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    Else
+                        MessageBox.Show("No se encontró el RUT especificado.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    End If
+
+                    LimpiarFormulario()
+                End Using
+
+            Catch ex As Exception
+                MessageBox.Show("Error al modificar los datos: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Using
+    End Sub
+
+
+    Private Sub Button4_Click(sender As Object, e As EventArgs) Handles Button4.Click
+        Dim rut As String = txtRUT.Text
+
+        If String.IsNullOrWhiteSpace(rut) Then
+            MessageBox.Show("Por favor, ingrese un RUT para eliminar.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
+        Dim confirmacion As DialogResult = MessageBox.Show("¿Está seguro que desea eliminar este registro?", "Confirmar eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+
+        If confirmacion = DialogResult.No Then
+            MessageBox.Show("Operación cancelada.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            LimpiarFormulario()
+            Return
+        End If
+
+        Using conn As New MySqlConnection(connectionString)
+            Try
+                conn.Open()
+                Dim sql As String = "DELETE FROM Personas WHERE RUT = @rut"
+
+                Using cmd As New MySqlCommand(sql, conn)
+                    cmd.Parameters.AddWithValue("@rut", rut)
+                    Dim filasAfectadas As Integer = cmd.ExecuteNonQuery()
+
+                    If filasAfectadas > 0 Then
+                        MessageBox.Show("Registro eliminado exitosamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    Else
+                        MessageBox.Show("No se encontró el RUT especificado.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    End If
+
+                    LimpiarFormulario()
+                End Using
+
+            Catch ex As Exception
+                MessageBox.Show("Error al eliminar los datos: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Using
+    End Sub
+
+    Private Sub Button5_Click(sender As Object, e As EventArgs) Handles Button5.Click
+        Dim usuarios As New List(Of String)
+
+        Dim sql As String = "SELECT RUT, Nombre, Apellido, Sexo, Comuna, Ciudad, Observacion FROM Personas"
+
+        Using conn As New MySqlConnection(connectionString)
+            Try
+                conn.Open()
+
+                Using cmd As New MySqlCommand(sql, conn)
+                    Using reader As MySqlDataReader = cmd.ExecuteReader()
+
+                        If reader.HasRows Then
+                            While reader.Read()
+                                Dim usuario As String = String.Format("RUT: {0}, Nombre: {1}, Apellido: {2}, Sexo: {3}, Comuna: {4}, Ciudad: {5}, Observación: {6}",
+                                                                      reader("RUT").ToString(),
+                                                                      reader("Nombre").ToString(),
+                                                                      reader("Apellido").ToString(),
+                                                                      reader("Sexo").ToString(),
+                                                                      reader("Comuna").ToString(),
+                                                                      reader("Ciudad").ToString(),
+                                                                      reader("Observacion").ToString())
+                                usuarios.Add(usuario & Environment.NewLine)
+                            End While
+
+                            Dim mensaje As String = String.Join(Environment.NewLine, usuarios)
+                            MessageBox.Show(mensaje, "Usuarios Registrados", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                        Else
+
+                            MessageBox.Show("No hay usuarios registrados en el sistema.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                        End If
+                    End Using
+                End Using
+            Catch ex As Exception
+
+                MessageBox.Show("Error al obtener los usuarios: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Using
+    End Sub
 End Class
